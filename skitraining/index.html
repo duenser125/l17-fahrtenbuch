@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skitraining Abrechnung</title>
+<meta name="theme-color" content="#0b4f8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skitraining">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#f2f5f9; --surface:#fff; --ink:#15202c; --muted:#5b6776; --line:#d6dde6;
+  --brand:#0b4f8a; --brand-ink:#fff; --sl:#d7372b; --rtl:#1f6fd1; --ok:#23784a;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e141b; --surface:#17202b; --ink:#e7edf4; --muted:#9aa7b7; --line:#2a3644;
+  --brand:#4d93dc; --brand-ink:#08121d; --sl:#f06a5f; --rtl:#6aa8f0; --ok:#5cc08a; color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:1.5rem;margin:0;flex:1}
+h2{font-size:1.1rem;margin:0}
+header{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.label{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin-bottom:6px;display:block}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-height:46px}
+input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.chips.three{grid-template-columns:repeat(3,1fr)}
+.chip{appearance:none;font:inherit;font-size:.95rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 8px;cursor:pointer;min-height:46px;line-height:1.2}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+.chip small{display:block;font-size:.72rem;opacity:.8;font-weight:400}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{appearance:none;border:0;border-radius:12px;padding:13px 16px;font-family:inherit;font-weight:600;font-size:1rem;cursor:pointer;min-height:48px}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:8px 12px;min-height:38px;font-size:.88rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.total{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.total .sum{font-size:2.3rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--bg);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto;margin:0 -16px;padding:0 16px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.date{white-space:nowrap}
+tfoot td{font-weight:800;border-bottom:0;border-top:2px solid var(--ink);font-size:1rem}
+tr.month td{background:var(--bg);font-weight:600;font-size:.8rem;color:var(--muted)}
+.tag{display:inline-block;padding:0 6px;border-radius:5px;font-size:.72rem;font-weight:700;color:#fff;margin-right:4px}
+td.date small{display:block;color:var(--muted);font-size:.75rem}
+td.was .tag{display:table;margin:0 0 2px}
+td.og{word-break:break-word}
+td.og small{display:block;color:var(--muted);font-size:.75rem}
+tr[data-id]{cursor:pointer}
+tr[data-id]:active td{background:var(--bg)}
+tr.editing td{background:color-mix(in srgb,var(--brand) 14%,transparent)}
+.tag.SL{background:var(--sl)} .tag.RTL{background:var(--rtl)}
+.free{color:var(--muted);font-style:italic}
+.empty{text-align:center;padding:24px 8px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+details summary{cursor:pointer;font-weight:600}
+label.check{display:flex;gap:10px;align-items:center}
+label.check input{width:22px;height:22px;min-height:0}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .noprint,form,#settings{display:none!important}
+  .card{border:0;padding:0}
+  .tag{color:#000;border:1px solid #000;background:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="icon.svg" alt="">
+    <h1>Skitraining</h1>
+    <button class="btn ghost small noprint" id="btnPrint" type="button">Drucken / PDF</button>
+  </header>
+
+  <!-- Neuer Eintrag -->
+  <form class="card" id="form" autocomplete="off">
+    <h2 id="formTitle">Neuer Eintrag</h2>
+    <div class="row">
+      <div><label class="label" for="datum">Datum</label><input type="date" id="datum" required></div>
+      <div><label class="label" for="ort">Ort</label><input id="ort" list="orte" placeholder="z.B. Hochkar" required enterkeyhint="done"><datalist id="orte"></datalist></div>
+    </div>
+    <div>
+      <span class="label">Was?</span>
+      <div class="chips three" id="artChips" role="group" aria-label="Art">
+        <button type="button" class="chip" data-v="Freifahren">Freifahren</button>
+        <button type="button" class="chip" data-v="Training">Training</button>
+        <button type="button" class="chip" data-v="Rennen">Rennen</button>
+      </div>
+    </div>
+    <div>
+      <span class="label">Disziplin</span>
+      <div class="chips" id="diszChips" role="group" aria-label="Disziplin">
+        <button type="button" class="chip" data-v="Slalom">Slalom<small>SL</small></button>
+        <button type="button" class="chip" data-v="Riesentorlauf">Riesentorlauf<small>RTL</small></button>
+      </div>
+    </div>
+    <div>
+      <span class="label">Gruppe</span>
+      <div class="chips" id="gruppeChips" role="group" aria-label="Gruppe">
+        <button type="button" class="chip" data-v="Schüler">Schüler</button>
+        <button type="button" class="chip" data-v="Kinder">Kinder</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" type="submit" id="btnSave" style="flex:1">Speichern (+ <span id="rateLbl">72</span> €)</button>
+      <button class="btn ghost" type="button" id="btnCancel" hidden>Abbrechen</button>
+      <button class="btn ghost" type="button" id="btnDelete" hidden style="color:var(--sl)">Löschen</button>
+    </div>
+  </form>
+
+  <!-- Summe -->
+  <section class="card">
+    <div class="row noprint">
+      <div><label class="label" for="filter">Zeitraum</label><select id="filter"></select></div>
+      <div><label class="label" for="fGruppe">Gruppe</label><select id="fGruppe"><option value="">Alle</option><option>Schüler</option><option>Kinder</option></select></div>
+    </div>
+    <div class="total">
+      <div><span class="label" id="sumLabel">Summe</span><div class="sum" id="sum">0,00 €</div></div>
+      <div class="muted small" id="sumInfo"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="label">Trainings</span><b id="stTraining">0</b></div>
+      <div class="stat"><span class="label">Rennen</span><b id="stRennen">0</b></div>
+      <div class="stat"><span class="label">Freifahren</span><b id="stFrei">0</b></div>
+    </div>
+  </section>
+
+  <!-- Tabelle -->
+  <section class="card">
+    <h2 id="tableTitle">Einträge</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Datum</th><th>Was</th><th>Ort / Gruppe</th><th class="num">Betrag</th></tr></thead>
+        <tbody id="tbody"></tbody>
+        <tfoot><tr><td colspan="3">Summe</td><td class="num" id="footSum">0,00 €</td></tr></tfoot>
+      </table>
+    </div>
+    <p class="muted small noprint" style="margin:0">Tipp: Zeile antippen zum Bearbeiten oder Löschen.</p>
+    <div class="empty" id="empty">Noch keine Einträge. Oben das erste Training eintragen.</div>
+  </section>
+
+  <!-- Einstellungen & Daten -->
+  <details class="card noprint" id="settings">
+    <summary>Einstellungen &amp; Datensicherung</summary>
+    <div class="row">
+      <div><label class="label" for="rate">Betrag pro Einheit (€)</label><input type="number" id="rate" min="0" step="0.5" inputmode="decimal"></div>
+      <div style="align-self:end"><label class="check"><input type="checkbox" id="freiPaid"> Freifahren wird bezahlt</label></div>
+    </div>
+    <p class="muted small" style="margin:0">Der Betrag wird bei jedem Eintrag mitgespeichert – eine spätere Änderung betrifft nur neue Einträge.</p>
+    <div class="actions">
+      <button class="btn ghost small" type="button" id="btnCsv">Excel-Export (CSV)</button>
+      <button class="btn ghost small" type="button" id="btnBackup">Sicherung speichern</button>
+      <button class="btn ghost small" type="button" id="btnRestore">Sicherung laden</button>
+      <input type="file" id="fileRestore" accept="application/json,.json" hidden>
+    </div>
+    <p class="muted small" style="margin:0">Die Daten bleiben nur auf diesem Handy gespeichert. Ab und zu „Sicherung speichern“ drücken, damit nichts verloren geht.</p>
+  </details>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const KEY="skitraining.v1";
+const $=id=>document.getElementById(id);
+const eur=n=>n.toLocaleString("de-AT",{style:"currency",currency:"EUR"});
+const MONATE=["Jänner","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+
+let db=load();
+let editId=null;
+const sel={art:"Training",disz:"Slalom",gruppe:"Schüler"};
+
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.entries))return d}catch(e){}
+  return {entries:[],rate:72,freiPaid:true};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function today(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function shortDate(s){const [y,m,d]=s.split("-");const wd=["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(+y,m-1,+d).getDay()];return `${d}.${m}.<small>${wd}</small>`}
+function fmtDate(s){const [y,m,d]=s.split("-");const wd=["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(+y,m-1,+d).getDay()];return `${wd} ${d}.${m}.${y}`}
+// Saison: Juli bis Juni (z.B. 2026/27)
+function season(s){const y=+s.slice(0,4),m=+s.slice(5,7);const a=m>=7?y:y-1;return `${a}/${String(a+1).slice(2)}`}
+function amount(e){return e.art==="Freifahren"&&!db.freiPaid?0:e.betrag}
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),1800)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+// Auswahl-Knöpfe
+function bindChips(id,key){
+  const box=$(id);
+  box.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;sel[key]=b.dataset.v;paintChips()});
+}
+function paintChips(){
+  for(const [id,key] of [["artChips","art"],["diszChips","disz"],["gruppeChips","gruppe"]])
+    $(id).querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===sel[key]));
+  const paid=sel.art!=="Freifahren"||db.freiPaid;
+  $("rateLbl").textContent=paid?String(db.rate).replace(".",","):"0";
+}
+bindChips("artChips","art");bindChips("diszChips","disz");bindChips("gruppeChips","gruppe");
+
+function resetForm(){
+  editId=null;$("formTitle").textContent="Neuer Eintrag";$("btnCancel").hidden=true;$("btnDelete").hidden=true;document.querySelectorAll("tr.editing").forEach(t=>t.classList.remove("editing"));
+  $("btnSave").firstChild.textContent="Speichern (+ ";
+  $("datum").value=today();
+  const last=db.entries[db.entries.length-1];
+  $("ort").value=last?last.ort:"";
+  paintChips();
+}
+
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const datum=$("datum").value,ort=$("ort").value.trim();
+  if(!datum||!ort){toast("Bitte Datum und Ort ausfüllen");return}
+  if(editId){
+    const en=db.entries.find(x=>x.id===editId);
+    Object.assign(en,{datum,ort,art:sel.art,disz:sel.disz,gruppe:sel.gruppe});
+    toast("Eintrag geändert");
+  }else{
+    db.entries.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),datum,ort,art:sel.art,disz:sel.disz,gruppe:sel.gruppe,betrag:Number(db.rate)||0});
+    toast(`Gespeichert: ${sel.art} ${sel.disz}`);
+  }
+  save();resetForm();render();
+});
+$("btnCancel").onclick=()=>{resetForm()};
+
+$("tbody").addEventListener("click",e=>{
+  const tr=e.target.closest("tr[data-id]");if(!tr)return;
+  const en=db.entries.find(x=>x.id===tr.dataset.id);
+  resetForm();editId=en.id;tr.classList.add("editing");
+  Object.assign(sel,{art:en.art,disz:en.disz,gruppe:en.gruppe});
+  $("datum").value=en.datum;$("ort").value=en.ort;
+  $("formTitle").textContent="Eintrag bearbeiten";$("btnCancel").hidden=false;$("btnDelete").hidden=false;
+  $("btnSave").firstChild.textContent="Ändern (";
+  paintChips();$("form").scrollIntoView({behavior:"smooth"});
+});
+$("btnDelete").onclick=()=>{
+  const en=db.entries.find(x=>x.id===editId);if(!en)return;
+  if(!confirm(`Eintrag vom ${fmtDate(en.datum)} (${en.art} ${en.disz}, ${en.ort}) löschen?`))return;
+  db.entries=db.entries.filter(x=>x.id!==editId);save();resetForm();render();toast("Gelöscht");
+};
+
+function buildFilter(){
+  const f=$("filter"),cur=f.value;
+  const seasons=[...new Set(db.entries.map(e=>season(e.datum)))].sort().reverse();
+  const months=[...new Set(db.entries.map(e=>e.datum.slice(0,7)))].sort().reverse();
+  if(!seasons.includes(season(today())))seasons.unshift(season(today()));
+  let h=`<option value="all">Alle Einträge</option>`;
+  h+=`<optgroup label="Saison">`+seasons.map(s=>`<option value="s:${s}">Saison ${s}</option>`).join("")+`</optgroup>`;
+  if(months.length)h+=`<optgroup label="Monat">`+months.map(m=>`<option value="m:${m}">${MONATE[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join("")+`</optgroup>`;
+  f.innerHTML=h;
+  f.value=[...f.options].some(o=>o.value===cur)?cur:`s:${season(today())}`;
+}
+function filtered(){
+  const v=$("filter").value,g=$("fGruppe").value;
+  return db.entries.filter(e=>{
+    if(g&&e.gruppe!==g)return false;
+    if(v.startsWith("s:"))return season(e.datum)===v.slice(2);
+    if(v.startsWith("m:"))return e.datum.startsWith(v.slice(2));
+    return true;
+  }).sort((a,b)=>a.datum.localeCompare(b.datum)||a.id.localeCompare(b.id));
+}
+
+function render(){
+  buildFilter();
+  const list=filtered();
+  let html="",month="",sum=0;
+  for(const e of list){
+    const m=e.datum.slice(0,7);
+    if(m!==month){month=m;html+=`<tr class="month"><td colspan="4">${MONATE[+m.slice(5)-1]} ${m.slice(0,4)}</td></tr>`}
+    const a=amount(e);sum+=a;
+    const k=e.disz==="Slalom"?"SL":"RTL";
+    html+=`<tr data-id="${e.id}"><td class="date">${shortDate(e.datum)}</td><td class="was"><span class="tag ${k}">${k}</span>${e.art}</td><td class="og">${esc(e.ort)}<small>${e.gruppe}</small></td><td class="num${a?"":" free"}">${eur(a)}</td></tr>`;
+  }
+  $("tbody").innerHTML=html;
+  $("empty").hidden=list.length>0;
+  $("sum").textContent=eur(sum);$("footSum").textContent=eur(sum);
+  const opt=$("filter").selectedOptions[0];
+  const gr=$("fGruppe").value;
+  $("sumLabel").textContent="Summe · "+(opt?opt.textContent:"")+(gr?" · "+gr:"");
+  $("tableTitle").textContent="Einträge · "+(opt?opt.textContent:"")+(gr?" · "+gr:"");
+  const paidCount=list.filter(e=>amount(e)>0).length;
+  $("sumInfo").textContent=`${paidCount} bezahlte Einheit${paidCount===1?"":"en"} von ${list.length}`;
+  $("stTraining").textContent=list.filter(e=>e.art==="Training").length;
+  $("stRennen").textContent=list.filter(e=>e.art==="Rennen").length;
+  $("stFrei").textContent=list.filter(e=>e.art==="Freifahren").length;
+  $("orte").innerHTML=[...new Set(db.entries.map(e=>e.ort))].map(o=>`<option value="${esc(o)}">`).join("");
+}
+$("filter").onchange=render;$("fGruppe").onchange=render;
+
+// Einstellungen
+$("rate").value=db.rate;$("freiPaid").checked=db.freiPaid;
+$("rate").onchange=()=>{db.rate=Math.max(0,Number($("rate").value)||0);save();paintChips();toast("Betrag geändert (gilt für neue Einträge)")};
+$("freiPaid").onchange=()=>{db.freiPaid=$("freiPaid").checked;save();paintChips();render()};
+
+function download(name,data,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$("btnCsv").onclick=()=>{
+  const list=filtered();
+  const rows=[["Datum","Art","Disziplin","Gruppe","Ort","Betrag €"]];
+  let s=0;for(const e of list){const a=amount(e);s+=a;rows.push([fmtDate(e.datum),e.art,e.disz,e.gruppe,e.ort,a.toFixed(2).replace(".",",")])}
+  rows.push(["Summe","","","","",s.toFixed(2).replace(".",",")]);
+  const csv="﻿"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n");
+  download(`Skitraining_${$("filter").value.replace(/[^0-9a-z]+/gi,"-")}.csv`,csv,"text/csv;charset=utf-8");
+};
+$("btnBackup").onclick=()=>download(`Skitraining_Sicherung_${today()}.json`,JSON.stringify(db,null,1),"application/json");
+$("btnRestore").onclick=()=>$("fileRestore").click();
+$("fileRestore").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw 0;
+    if(!confirm(`Sicherung mit ${d.entries.length} Einträgen laden? Die aktuellen Daten werden ersetzt.`))return;
+    db={rate:72,freiPaid:true,...d};save();$("rate").value=db.rate;$("freiPaid").checked=db.freiPaid;resetForm();render();toast("Sicherung geladen");
+  }catch(err){alert("Diese Datei ist keine gültige Sicherung.")}
+  e.target.value="";
+};
+$("btnPrint").onclick=()=>window.print();
+
+resetForm();render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
