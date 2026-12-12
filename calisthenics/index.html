@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coach">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Calisthenics Coach</title>
+<meta name="claude:search" content="Persönliche Calisthenics-Trainings-App mit KI-Coach. Man bekommt einen Trainingsplan für Handstand Push-up und Planche, trainiert mit Satz-Häkchen und Pausen-Timer und lädt Videos hoch, die die KI auf Technikfehler prüft. Dunkles, sportliches Design mit Limettengrün; ähnlich einer Fitness-Tracker- oder Workout-App.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark light;--bg:light-dark(#f4f5f0,#0e0f12);--card:light-dark(#ffffff,#1a1c21);--card2:light-dark(#eceee6,#23262c);--line:light-dark(#d9dcd2,#2a2d34);--ink:light-dark(#121418,#f2f3f5);--mut:light-dark(#555b66,#a3a8b3);--acc:#c6f432;--acc-ink:light-dark(#3f5a00,#c6f432);--warn:#ff8a3d;--warn-ink:light-dark(#a84a00,#ff8a3d);--blue:light-dark(#2b5fd9,#7aa7ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:26px}h2{font-size:22px}h3{font-size:17px}
+p{margin:0}
+.wrap{max-width:600px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 150px calc(16px + env(safe-area-inset-left))}
+.xfer textarea{min-height:70px;font-size:13px}
+a.btn{text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 14px}
+.sub{font-size:13px;color:var(--mut)}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;border:1px solid var(--line)}
+.hero{background:var(--acc);color:#0e0f12;border:0}
+.hero .sub{color:#2c3500}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:14px;min-height:46px;padding:0 16px;cursor:pointer;background:var(--card2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.pri{background:var(--acc);color:#0e0f12}
+.dark{background:#0e0f12;color:var(--acc)}
+.full{width:100%}
+.ghost{background:transparent;border:1px solid var(--line)}
+button:disabled{opacity:.55;cursor:default}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:46px}
+textarea{min-height:80px;resize:vertical}
+label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.chip{display:inline-block;background:var(--card2);border-radius:999px;padding:4px 10px;font-size:13px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--mut)}
+.t-skill{color:#0e0f12;background:var(--acc)}.t-push{background:var(--warn);color:#0e0f12}.t-pull{background:var(--blue);color:#fff}.t-beine{background:#b48cff;color:#0e0f12}.t-core{background:#5fd3c0;color:#0e0f12}.t-korrektur{background:#ffd23d;color:#0e0f12}.t-mobi{background:var(--card2)}
+.ex{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.ex:first-child{border-top:0}
+.ex .nm{font-weight:600}
+.ex .amt{font-family:'Space Grotesk',sans-serif;font-weight:700;white-space:nowrap;margin-left:auto}
+.sets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.set{width:46px;height:46px;min-height:46px;padding:0;border-radius:12px;background:var(--card2);border:2px solid var(--line)}
+.set.on{background:var(--acc);border-color:var(--acc);color:#0e0f12}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav div{display:flex;max-width:600px;width:100%;justify-content:space-around}
+nav button{background:none;flex-direction:column;gap:2px;font-size:11px;font-weight:600;color:var(--mut);min-width:64px;padding:4px}
+nav button[aria-current=page]{color:var(--acc-ink)}
+nav svg,header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#timer{position:fixed;left:0;right:0;bottom:70px;z-index:6;display:none;justify-content:center;padding:0 12px}
+#timer .in{max-width:576px;width:100%;background:#0e0f12;color:#f2f3f5;border:2px solid var(--acc);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+#timer b{font-family:'Space Grotesk',sans-serif;font-size:30px;color:var(--acc);min-width:76px}
+#timer button{min-height:44px;background:#23262c;color:#f2f3f5}
+.ring{flex:none}
+.bar{height:10px;background:var(--card2);border-radius:5px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;border-radius:5px}
+.path{display:flex;flex-direction:column}
+.step{display:flex;gap:12px;align-items:stretch;background:none;padding:0;min-height:0;border-radius:0;text-align:left;font-weight:400;justify-content:flex-start}
+.step .dotc{display:flex;flex-direction:column;align-items:center;width:28px;flex:none}
+.step .dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.step .ln{width:2px;flex:1;min-height:12px;background:var(--line)}
+.step.done .dot{background:var(--acc);border-color:var(--acc);color:#0e0f12}
+.step.done .ln{background:var(--acc)}
+.step.now .dot{border-color:var(--warn);color:var(--warn-ink)}
+.step .tx{padding:3px 0 14px;display:flex;flex-direction:column}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--card2)}
+.fb{border-left:0;background:var(--card2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.num{width:26px;height:26px;border-radius:50%;background:var(--warn);color:#0e0f12;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.msg{white-space:pre-wrap}
+.bubble{background:var(--card2);border-radius:4px 16px 16px 16px;padding:10px 12px;white-space:pre-wrap}
+.me{background:var(--acc);color:#0e0f12;border-radius:16px 4px 16px 16px;align-self:flex-end;max-width:85%}
+details summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
+details summary::-webkit-details-marker{display:none}
+.hide{display:none!important}
+.status{font-size:13px;color:var(--mut);min-height:20px}
+.err{color:var(--warn-ink)}
+.big{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;line-height:1}
+svg.chart{width:100%;height:170px;display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="sub" id="today">Calisthenics Coach</div><h1 id="title">Heute</h1></div>
+    <button class="ghost" id="profBtn" aria-label="Profil und Ziele"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
+  </header>
+  <main>
+    <section id="v-heute"></section>
+    <section id="v-plan" class="hide"></section>
+    <section id="v-analyse" class="hide"></section>
+    <section id="v-fortschritt" class="hide"></section>
+    <section id="v-profil" class="hide"></section>
+  </main>
+  <p class="sub" id="sync" style="text-align:center;margin-top:16px">Daten werden geladen …</p>
+</div>
+<div id="timer" role="timer" aria-live="polite"><div class="in"><b id="tLeft">0:00</b><span style="flex:1">Pause</span><button id="tPlus">+15 s</button><button id="tStop">Fertig</button></div></div>
+<nav aria-label="Hauptmenü"><div>
+  <button data-v="heute"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Heute</button>
+  <button data-v="plan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Plan</button>
+  <button data-v="analyse"><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Analyse</button>
+  <button data-v="fortschritt"><svg viewBox="0 0 24 24"><path d="M3 20l6-7 4 4 8-10"/></svg>Fortschritt</button>
+</div></nav>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const fmtDate = s => { const [y,m,d] = String(s).split('-'); return d ? d + '.' + m + '.' : s; };
+const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+/* ---------- Ziele & Skill-Pfade ---------- */
+const PATHS = {
+  hspu: { name: 'Handstand Push-up', steps: [
+    ['pike', 'Pike Push-ups 3×10', 'Basis-Druckkraft über Kopf'],
+    ['pike_e', 'Erhöhte Pike Push-ups 3×8', 'Füße auf Box, Hüfte über Schultern'],
+    ['wandhs', 'Wand-Handstand 60 s', 'Bauch zur Wand, gerade Linie'],
+    ['neg', 'Wand-HSPU Negativ 5×3', '4–5 s langsam runter'],
+    ['teil', 'Wand-HSPU Teil-Bewegung 3×5', 'Kopf auf Polster, hochdrücken'],
+    ['wandhspu', 'Wand-HSPU voll 3×5', 'Kopf bis Boden, ganz hoch'],
+    ['hsfrei', 'Freier Handstand 30 s', 'Balance ohne Wand'],
+    ['freihspu', 'Freier Handstand Push-up', 'Hauptziel']
+  ]},
+  planche: { name: 'Planche', steps: [
+    ['lean', 'Planche Lean 30 s', 'Schultern weit vor die Hände'],
+    ['ppp', 'Pseudo-Planche Push-ups 3×10', 'Hände an der Hüfte'],
+    ['tuck', 'Tuck Planche 10 s', 'Knie an der Brust, Rücken rund'],
+    ['advtuck', 'Advanced Tuck Planche 10 s', 'Rücken flach'],
+    ['straddle', 'Straddle Planche 5 s', 'Beine gegrätscht'],
+    ['full', 'Full Planche', 'Langzeit-Ziel']
+  ]}
+};
+
+const DEFAULT_PROFILE = {
+  ziel: 'Freier Handstand Push-up', ziel2: 'Planche (langfristig)', koerper: 'Muskulös und gut definiert',
+  tage: 4, dauer: 60, equip: ['Boden', 'Wand', 'Klimmzugstange', 'Dip-Barren'],
+  test: { pu: '', pike: '', wandhs: '', hs: '', dips: '', klimm: '', tuck: '' },
+  gewicht: '', groesse: '', alter: '', notiz: '', skills: {}, nextDay: 0
+};
+const EQUIP = ['Boden', 'Wand', 'Klimmzugstange', 'Dip-Barren', 'Parallettes', 'Ringe', 'Widerstandsbänder', 'Box / Stuhl'];
+const TESTS = [['pu','Liegestütze (max Wdh.)'],['pike','Pike Push-ups (max)'],['wandhs','Wand-Handstand (Sek.)'],['hs','Freier Handstand (Sek.)'],['dips','Dips (max)'],['klimm','Klimmzüge (max)'],['tuck','Tuck Planche (Sek.)']];
+
+const E = (n, s, r, p, t, h) => ({ n, s, r, p, t, h });
+const DEFAULT_PLAN = {
+  titel: 'Handstand Push-up + Planche · Grundplan', quelle: 'Standard', erstellt: '',
+  fokus: '4 Tage pro Woche: Skill-Arbeit immer am Anfang (frisch), danach Kraft im Muskelaufbau-Bereich (6–12 Wdh.) für einen muskulösen, definierten Körper.',
+  tage: [
+    { name: 'Tag A · Push & HSPU', fokus: 'Schwere Druckkraft über Kopf', uebungen: [
+      E('Handgelenke + Schultern mobilisieren', 1, '8 min', 0, 'mobi', 'Handgelenk-Kreise, Wand-Schulterdehnung'),
+      E('Wand-Handstand (Bauch zur Wand)', 4, '30–45 s', 90, 'skill', 'Ellbogen durchgestreckt, Schultern zu den Ohren schieben'),
+      E('Wand-HSPU Negativ', 4, '3–5', 150, 'push', '4–5 Sekunden langsam runter, Kopf weich ablegen'),
+      E('Erhöhte Pike Push-ups', 3, '6–10', 120, 'push', 'Kopf vor die Hände – Dreieck bilden'),
+      E('Dips', 3, '8–12', 90, 'push', 'Schultern unten halten'),
+      E('Hollow Body Hold', 3, '30–40 s', 60, 'core', 'Lendenwirbel am Boden – das ist die Handstand-Linie')
+    ]},
+    { name: 'Tag B · Pull & Planche', fokus: 'Planche-Grundlagen + Rücken', uebungen: [
+      E('Handgelenke aufwärmen', 1, '5 min', 0, 'mobi', 'Auch Handrücken dehnen'),
+      E('Planche Leans', 4, '20–30 s', 90, 'skill', 'Arme gestreckt, Schultern nach vorne, Rücken rund'),
+      E('Tuck Planche Hold (Parallettes oder Boden)', 5, '5–10 s', 120, 'skill', 'Schulterblätter auseinander drücken'),
+      E('Klimmzüge', 4, '6–10', 120, 'pull', 'Ganz runter, Brust zur Stange'),
+      E('Australian Rows / Ringrudern', 3, '10–12', 90, 'pull', 'Körper gerade wie ein Brett'),
+      E('Pseudo-Planche Push-ups', 3, '8–10', 90, 'push', 'Hände Richtung Hüfte, Schultern vor die Hände'),
+      E('Tuck L-Sit', 4, '15–20 s', 60, 'core', 'Schultern runterdrücken')
+    ]},
+    { name: 'Tag C · Beine & Core', fokus: 'Unterkörper + Rumpf, Schultern erholen', uebungen: [
+      E('Bulgarian Split Squats', 4, '8–12 / Seite', 90, 'beine', 'Langsam runter, explosiv hoch'),
+      E('Pistol Squat (an Stütze)', 3, '5–8 / Seite', 90, 'beine', 'Ferse bleibt am Boden'),
+      E('Nordic Curl Negativ', 3, '4–6', 120, 'beine', 'So langsam wie möglich'),
+      E('Wadenheben einbeinig', 3, '12–15', 60, 'beine', 'Oben 1 s halten'),
+      E('Hängendes Beinheben', 3, '8–12', 90, 'core', 'Nicht schwingen'),
+      E('Wand-Handstand Shoulder Taps', 3, '10', 90, 'skill', 'Leichte Balance-Arbeit')
+    ]},
+    { name: 'Tag D · Volumen Oberkörper', fokus: 'Muskelaufbau + Handstand-Übung', uebungen: [
+      E('Freie Handstand-Versuche (Kick-ups)', 1, '10 min', 0, 'skill', 'Viele kurze Versuche, sauber statt lang'),
+      E('Pike Push-ups', 4, '10–15', 90, 'push', 'Kopf vor die Hände'),
+      E('Diamond Push-ups', 3, '12–15', 75, 'push', 'Ellbogen eng am Körper'),
+      E('Chin-ups (Untergriff)', 4, '8–12', 90, 'pull', 'Für Bizeps und Rücken'),
+      E('Planche Leans', 3, '20 s', 75, 'skill', 'Etwas weiter nach vorne als an Tag B'),
+      E('Hollow Rocks', 3, '20', 60, 'core', 'Körperspannung halten')
+    ]}
+  ],
+  tipps: [
+    'Eiweiß: 1,6–2,2 g pro kg Körpergewicht am Tag – das baut Muskeln auf.',
+    'Für mehr Definition später ein leichtes Kaloriendefizit (ca. 300 kcal), aber nicht während einer Kraftphase übertreiben.',
+    'Jede Woche ein bisschen mehr: 1 Wiederholung oder 5 Sekunden mehr reichen.',
+    'Alle 5–6 Wochen eine leichtere Woche (Deload), damit Sehnen und Handgelenke mitkommen.'
+  ],
+  korrektur: []
+};
+
+const clone = o => JSON.parse(JSON.stringify(o));
+const S = { profile: clone(DEFAULT_PROFILE), plan: clone(DEFAULT_PLAN), sessions: [], analyses: [], bests: [], active: null, view: 'heute', chat: [] };
+
+/* ---------- Speicher: db (pro Person, alle Geräte) oder lokal ---------- */
+let db = null, userId = null, mode = 'local';
+const LS = 'calicoach-v1';
+const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } };
+const lsPut = (id, data) => { try { const a = lsGet(); if (data === null) delete a[id]; else a[id] = data; localStorage.setItem(LS, JSON.stringify(a)); } catch (e) {} };
+async function save(id, data) {
+  lsPut(id, data);
+  if (mode === 'db') {
+    try { await db.doc('data/users/' + userId + '/' + id).set(data); setSync('Gespeichert · auf allen Geräten'); }
+    catch (e) { setSync('Speichern online fehlgeschlagen – lokal gesichert', true); }
+  }
+}
+async function remove(id) {
+  lsPut(id, null);
+  if (mode === 'db') { try { await db.doc('data/users/' + userId + '/' + id).delete(); } catch (e) {} }
+}
+const IN_CLAUDE = !!(window.claude && window.claude.use);
+const COACH_URL = 'https://claude.ai/artifact/4Gy334X5hn3D4FNdzQQh2P';
+async function copyText(txt, btn) {
+  const old = btn.textContent;
+  try { await navigator.clipboard.writeText(txt); btn.textContent = 'Kopiert ✓'; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.readOnly = true; ta.style.marginTop = '8px';
+    btn.after(ta); ta.focus(); ta.select(); btn.textContent = 'Text unten markieren und kopieren';
+  }
+  setTimeout(() => { btn.textContent = old; }, 2500);
+}
+function exportData(kind) {
+  if (kind === 'plan') return JSON.stringify({ calicoach: 1, typ: 'plan', plan: S.plan });
+  if (kind === 'korrektur') return JSON.stringify({ calicoach: 1, typ: 'korrektur', korrektur: S.plan.korrektur || [], analyse: S.analyses[0] || null });
+  return JSON.stringify({ calicoach: 1, typ: 'daten', profile: S.profile, plan: S.plan,
+    sessions: S.sessions.slice(-40), analyses: S.analyses.slice(0, 20), bests: S.bests.slice(-200) });
+}
+async function importText(txt) {
+  const m = String(txt).match(/\{[\s\S]*\}/); if (!m) throw new Error('kein Code');
+  const d = JSON.parse(m[0]); if (!d || d.calicoach !== 1) throw new Error('falscher Code');
+  const cleanK = l => (Array.isArray(l) ? l : []).slice(0, 8).map(k => ({ n: String(k.n || ''), s: Math.max(1, Math.min(6, parseInt(k.s, 10) || 3)), r: String(k.r || ''), p: Math.max(0, Math.min(300, parseInt(k.p, 10) || 60)), h: String(k.h || '') })).filter(k => k.n);
+  const mergeItems = async (list, arr, pre) => {
+    const have = new Set(arr.map(x => x.id)); let n = 0;
+    for (const it of (Array.isArray(list) ? list : [])) {
+      if (!it || typeof it.id !== 'string' || !it.id.startsWith(pre) || have.has(it.id)) continue;
+      const { id, ...rest } = it; arr.push(it); await save(id, rest); n++;
+    }
+    return n;
+  };
+  if (d.typ === 'plan' || (d.typ === 'daten' && d.plan)) {
+    const k = S.plan.korrektur || [];
+    S.plan = Object.assign(cleanPlan(d.plan), { quelle: String(d.plan.quelle || 'KI-Coach'), erstellt: String(d.plan.erstellt || today()), korrektur: d.typ === 'plan' ? k : cleanK(d.plan.korrektur) });
+    await save('plan', S.plan);
+  }
+  if (d.typ === 'korrektur') {
+    const have = new Set((S.plan.korrektur || []).map(k => k.n.toLowerCase()));
+    S.plan.korrektur = (S.plan.korrektur || []).concat(cleanK(d.korrektur).filter(k => !have.has(k.n.toLowerCase()))).slice(-6);
+    await save('plan', S.plan);
+    if (d.analyse && d.analyse.id) await mergeItems([d.analyse], S.analyses, 'a-');
+  }
+  if (d.typ === 'daten') {
+    if (d.profile) { S.profile = Object.assign(clone(DEFAULT_PROFILE), d.profile, { test: Object.assign({}, DEFAULT_PROFILE.test, d.profile.test || {}), skills: Object.assign({}, S.profile.skills, d.profile.skills || {}) }); await save('profile', S.profile); }
+    await mergeItems(d.sessions, S.sessions, 's-'); await mergeItems(d.analyses, S.analyses, 'a-'); await mergeItems(d.bests, S.bests, 'b-');
+    S.sessions.sort((a, b) => (a.ts || 0) - (b.ts || 0)); S.analyses.sort((a, b) => (b.ts || 0) - (a.ts || 0)); S.bests.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  }
+  return d.typ;
+}
+const TYP_TXT = { plan: 'Plan übernommen ✓', korrektur: 'Korrekturübungen übernommen ✓ – kommen vor jedes Training', daten: 'Daten übernommen ✓' };
+function pasteBox(id, label) {
+  return `<label class="xfer">${esc(label)}<textarea id="${id}In" placeholder="Hier einfügen …"></textarea></label><button class="full" id="${id}Go">Übernehmen</button><p class="status" id="${id}St" aria-live="polite"></p>`;
+}
+function bindPaste(id, after) {
+  const go = $('#' + id + 'Go'); if (!go) return;
+  go.onclick = async () => {
+    const st = $('#' + id + 'St'); st.className = 'status';
+    try { const t = await importText($('#' + id + 'In').value); st.textContent = TYP_TXT[t] || 'Übernommen ✓'; $('#' + id + 'In').value = ''; if (after) setTimeout(after, 1200); }
+    catch (e) { st.className = 'status err'; st.textContent = 'Das hat nicht geklappt – kopiere den Code nochmal komplett.'; }
+  };
+}
+function setSync(t, bad) { const el = $('#sync'); el.textContent = t; el.className = 'sub' + (bad ? ' err' : ''); }
+function ingest(all) {
+  if (all.profile) S.profile = Object.assign(clone(DEFAULT_PROFILE), all.profile, { test: Object.assign({}, DEFAULT_PROFILE.test, all.profile.test || {}) });
+  if (all.plan && Array.isArray(all.plan.tage) && all.plan.tage.length) S.plan = Object.assign({ korrektur: [], tipps: [] }, all.plan);
+  const items = Object.entries(all).filter(([k]) => k !== 'profile' && k !== 'plan').map(([k, v]) => Object.assign({ id: k }, v));
+  S.sessions = items.filter(i => i.id.startsWith('s-')).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  S.analyses = items.filter(i => i.id.startsWith('a-')).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  S.bests = items.filter(i => i.id.startsWith('b-')).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+}
+ingest(lsGet());
+try { const a = JSON.parse(localStorage.getItem(LS + '-active') || 'null'); if (a) S.active = a; } catch (e) {}
+const keepActive = () => { try { localStorage.setItem(LS + '-active', JSON.stringify(S.active)); } catch (e) {} };
+
+let sample = null, canImages = false;
+async function connect() {
+  const use = window.claude && window.claude.use;
+  if (!use) { setSync('Deine Daten sind auf diesem Handy gespeichert'); return; }
+  window.claude.use('sample').then(async s => {
+    sample = s;
+    if (s) { try { const l = await s.limits(); canImages = !!(l && l.images); } catch (e) { canImages = false; } }
+    render();
+  });
+  try {
+    const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!d || !u) { setSync('Daten nur auf diesem Gerät (nicht angemeldet)'); return; }
+    db = d; userId = await u.id();
+    let timedOut = false;
+    const tm = setTimeout(() => { timedOut = true; setSync('Online-Speicher antwortet nicht – lokal weiter', true); }, 10000);
+    const snap = await db.collection('data/users/' + userId).get();
+    clearTimeout(tm);
+    const all = {};
+    snap.docs.forEach(d => { all[d.id] = d.data(); });
+    mode = 'db';
+    if (Object.keys(all).length) { ingest(all); }
+    else {
+      const local = lsGet();
+      for (const [k, v] of Object.entries(local)) await db.doc('data/users/' + userId + '/' + k).set(v);
+    }
+    setSync('Synchronisiert · auf allen deinen Geräten');
+    render();
+  } catch (e) { setSync('Online-Speicher nicht erreichbar – Daten auf diesem Gerät', true); }
+}
+
+/* ---------- Ansichten ---------- */
+const TITLES = { heute: 'Heute', plan: 'Trainingsplan', analyse: 'Technik-Analyse', fortschritt: 'Fortschritt', profil: 'Profil & Ziele' };
+function show(v) {
+  if (!TITLES[v]) v = 'heute';
+  S.view = v;
+  for (const k of Object.keys(TITLES)) $('#v-' + k).classList.toggle('hide', k !== v);
+  document.querySelectorAll('nav button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $('#title').textContent = TITLES[v];
+  if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  const v = S.view;
+  if (v === 'heute') renderHeute();
+  if (v === 'plan') renderPlan();
+  if (v === 'analyse') renderAnalyse();
+  if (v === 'fortschritt') renderFort();
+  if (v === 'profil') renderProfil();
+}
+const tagHtml = t => `<span class="tag t-${esc(t)}">${esc({skill:'Skill',push:'Push',pull:'Pull',beine:'Beine',core:'Core',mobi:'Aufwärmen',korrektur:'Korrektur'}[t] || t)}</span>`;
+const pathPct = k => { const st = PATHS[k].steps; return Math.round(st.filter(s => S.profile.skills[s[0]]).length / st.length * 100); };
+const nextStep = k => PATHS[k].steps.find(s => !S.profile.skills[s[0]]);
+function ring(pct, label) {
+  const c = 2 * Math.PI * 34, d = c * pct / 100;
+  return `<svg class="ring" width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="${esc(label)} ${pct} Prozent"><circle cx="42" cy="42" r="34" fill="none" stroke="rgba(128,128,128,.25)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-dasharray="${d} ${c}" ${pct ? '' : 'opacity="0"'} transform="rotate(-90 42 42)"/><text x="42" y="48" text-anchor="middle" fill="currentColor" font-family="Space Grotesk" font-weight="700" font-size="18">${pct}%</text></svg>`;
+}
+function weekCount() {
+  const now = new Date(); const day = (now.getDay() + 6) % 7; const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day).getTime();
+  return S.sessions.filter(s => (s.ts || 0) >= mon).length;
+}
+function dayIndex() { const n = S.plan.tage.length; return ((S.profile.nextDay || 0) % n + n) % n; }
+function exList(list) {
+  return list.map(e => `<div class="ex"><div style="flex:1"><div class="row" style="gap:6px">${tagHtml(e.t)}<span class="nm">${esc(e.n)}</span></div>${e.h ? `<div class="sub">${esc(e.h)}</div>` : ''}</div><div class="amt">${e.s > 1 ? esc(e.s) + ' × ' : ''}${esc(e.r)}</div></div>`).join('');
+}
+
+function renderHeute() {
+  const el = $('#v-heute');
+  if (S.active) return renderWorkout(el);
+  const d = S.plan.tage[dayIndex()], hs = nextStep('hspu'), pl = nextStep('planche');
+  const wc = weekCount(), goal = +S.profile.tage || 4;
+  const korr = S.plan.korrektur || [];
+  el.innerHTML = `
+  <div class="grid2" style="margin-bottom:12px">
+    <div class="card" style="margin:0;color:var(--acc-ink)"><div class="col" style="align-items:flex-start">${ring(pathPct('hspu'), 'Handstand Push-up')}<div style="color:var(--ink)"><div class="sub">Hauptziel</div><b>Handstand Push-up</b><div class="sub">Nächster Schritt: ${esc(hs ? hs[1] : 'geschafft!')}</div></div></div></div>
+    <div class="card" style="margin:0;color:var(--blue)"><div class="col" style="align-items:flex-start">${ring(pathPct('planche'), 'Planche')}<div style="color:var(--ink)"><div class="sub">Langzeit-Ziel</div><b>Planche</b><div class="sub">Nächster Schritt: ${esc(pl ? pl[1] : 'geschafft!')}</div></div></div></div>
+  </div>
+  <div class="card hero">
+    <div class="row between"><span class="sub" style="font-weight:700">Nächstes Training</span><span class="sub">ca. ${esc(S.profile.dauer)} min</span></div>
+    <h2 style="margin:6px 0 2px">${esc(d.name)}</h2><p class="sub">${esc(d.fokus || '')}</p>
+    <div style="margin:10px 0">${(korr.length ? [`<div class="row between" style="font-size:14px"><span>+ Korrektur-Block (${korr.length} Übungen)</span></div>`] : []).concat(d.uebungen.map(e => `<div class="row between" style="font-size:14px;flex-wrap:nowrap"><span>${esc(e.n)}</span><b style="white-space:nowrap">${e.s > 1 ? esc(e.s) + ' × ' : ''}${esc(e.r)}</b></div>`)).join('')}</div>
+    <div class="row" style="flex-wrap:nowrap"><button class="dark full" id="start">Training starten</button><button class="ghost" id="skip" style="white-space:nowrap;border-color:#2c3500;color:#0e0f12" aria-label="Anderen Trainingstag wählen">Anderer Tag</button></div>
+  </div>
+  <div class="card"><div class="row between"><div><div class="sub">Diese Woche</div><b>${wc} von ${goal} Trainings</b></div><div class="row" style="gap:6px">${Array.from({length: goal}, (_, i) => `<span style="width:20px;height:20px;border-radius:50%;${i < wc ? 'background:var(--acc)' : 'border:2px dashed var(--line)'}"></span>`).join('')}</div></div></div>
+  <button class="card full" id="toAnalyse" style="text-align:left;justify-content:flex-start;min-height:72px;gap:14px"><span style="width:44px;height:44px;border-radius:12px;background:var(--warn);display:flex;align-items:center;justify-content:center;flex:none"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0e0f12" stroke-width="2" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span><span class="col" style="gap:0"><span>Technik filmen &amp; prüfen lassen</span><span class="sub" style="font-weight:400">Die KI sagt dir, was du verbessern kannst</span></span></button>
+  ${S.sessions.length ? '' : `<div class="card"><b>Erster Start?</b><p class="sub" style="margin-top:4px">Trag im Profil deine aktuellen Werte ein (z. B. wie viele Pike Push-ups du schaffst). Dann kann dir der KI-Coach unter „Plan“ einen Plan genau für dein Level bauen.</p><button class="ghost full" style="margin-top:10px" id="toProf">Profil ausfüllen</button></div>`}`;
+  $('#start').onclick = startWorkout;
+  $('#skip').onclick = () => { S.profile.nextDay = (dayIndex() + 1) % S.plan.tage.length; save('profile', S.profile); render(); };
+  $('#toAnalyse').onclick = () => show('analyse');
+  const tp = $('#toProf'); if (tp) tp.onclick = () => show('profil');
+}
+
+/* ---------- Training ---------- */
+function startWorkout() {
+  const di = dayIndex(), d = S.plan.tage[di];
+  const list = (S.plan.korrektur || []).map(k => Object.assign({}, k, { t: 'korrektur' })).concat(d.uebungen);
+  S.active = { di, name: d.name, start: Date.now(), ex: list.map(e => Object.assign({}, e, { done: Array(Math.max(1, +e.s || 1)).fill(false), res: '' })), rpe: '', note: '' };
+  keepActive(); render();
+}
+function renderWorkout(el) {
+  const a = S.active;
+  const total = a.ex.reduce((n, e) => n + e.done.length, 0), done = a.ex.reduce((n, e) => n + e.done.filter(Boolean).length, 0);
+  el.innerHTML = `
+  <div class="card hero"><div class="row between"><div><div class="sub" style="font-weight:700">Training läuft</div><h2>${esc(a.name)}</h2></div><div class="big" id="prog">${done}/${total}</div></div>
+  <div class="bar" style="margin-top:10px;background:rgba(0,0,0,.15)"><i id="progBar" style="width:${total ? done / total * 100 : 0}%;background:#0e0f12"></i></div>
+  <p class="sub" style="margin-top:8px">Tipp: Satz antippen = erledigt, danach startet der Pausen-Timer automatisch.</p></div>
+  ${a.ex.map((e, i) => `<div class="card"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div><div class="row" style="gap:6px">${tagHtml(e.t)}<b>${esc(e.n)}</b></div>${e.h ? `<div class="sub" style="margin-top:2px">${esc(e.h)}</div>` : ''}</div><div class="amt" style="font-family:'Space Grotesk';font-weight:700;white-space:nowrap">${e.done.length > 1 ? e.done.length + ' × ' : ''}${esc(e.r)}</div></div>
+    <div class="sets">${e.done.map((x, j) => `<button class="set${x ? ' on' : ''}" data-e="${i}" data-s="${j}" aria-pressed="${x}" aria-label="Satz ${j + 1} erledigt">${j + 1}</button>`).join('')}</div>
+    <label style="margin-top:10px">Geschafft (z. B. 8, 7, 6 oder 25 s)<input data-res="${i}" value="${esc(e.res)}" autocomplete="off"></label></div>`).join('')}
+  <div class="card col"><b>Abschluss</b>
+    <label>Wie anstrengend war es? (1 = locker, 10 = Maximum)<select id="rpe"><option value="">bitte wählen</option>${[5,6,7,8,9,10].map(n => `<option ${String(a.rpe) === String(n) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label>Notiz (Schmerzen, was lief gut …)<textarea id="note">${esc(a.note)}</textarea></label>
+    <button class="pri full" id="finish">Training speichern</button>
+    <button class="ghost full" id="abort">Training abbrechen</button>
+  </div>`;
+  el.querySelectorAll('.set').forEach(b => b.onclick = () => {
+    const e = a.ex[+b.dataset.e], j = +b.dataset.s; e.done[j] = !e.done[j];
+    b.classList.toggle('on', e.done[j]); b.setAttribute('aria-pressed', e.done[j]);
+    const d2 = a.ex.reduce((n, x) => n + x.done.filter(Boolean).length, 0);
+    $('#prog').textContent = d2 + '/' + total; $('#progBar').style.width = (d2 / total * 100) + '%';
+    keepActive();
+    if (e.done[j] && +e.p > 0) startTimer(+e.p);
+  });
+  el.querySelectorAll('[data-res]').forEach(inp => inp.oninput = () => { a.ex[+inp.dataset.res].res = inp.value; keepActive(); });
+  $('#rpe').onchange = ev => { a.rpe = ev.target.value; keepActive(); };
+  $('#note').oninput = ev => { a.note = ev.target.value; keepActive(); };
+  $('#finish').onclick = finishWorkout;
+  let sure = false;
+  $('#abort').onclick = ev => { if (!sure) { sure = true; ev.target.textContent = 'Wirklich abbrechen? Nochmal tippen'; return; } S.active = null; keepActive(); stopTimer(); render(); };
+}
+async function finishWorkout() {
+  const a = S.active; stopTimer();
+  const s = { ts: Date.now(), date: today(), name: a.name, dauer: Math.round((Date.now() - a.start) / 60000), rpe: a.rpe, note: a.note,
+    ex: a.ex.map(e => ({ n: e.n, t: e.t, plan: (e.s > 1 ? e.s + '×' : '') + e.r, sets: e.done.filter(Boolean).length, res: e.res })) };
+  const id = uid('s'); S.sessions.push(Object.assign({ id }, s));
+  S.profile.nextDay = (a.di + 1) % S.plan.tage.length;
+  S.active = null; keepActive();
+  await save(id, s); await save('profile', S.profile);
+  render();
+}
+let tInt = null, tEnd = 0;
+function startTimer(sec) { tEnd = Date.now() + sec * 1000; $('#timer').style.display = 'flex'; clearInterval(tInt); tick(); tInt = setInterval(tick, 250); }
+function stopTimer() { clearInterval(tInt); $('#timer').style.display = 'none'; }
+function tick() {
+  const left = Math.max(0, Math.round((tEnd - Date.now()) / 1000));
+  $('#tLeft').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  if (left <= 0) { stopTimer(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} }
+}
+$('#tPlus').onclick = () => { tEnd += 15000; tick(); };
+$('#tStop').onclick = stopTimer;
+
+/* ---------- KI-Hilfen ---------- */
+function profileText() {
+  const p = S.profile, t = TESTS.map(([k, l]) => l + ': ' + (p.test[k] || 'unbekannt')).join('; ');
+  const done = Object.values(PATHS).map(P => P.name + ': ' + (P.steps.filter(s => p.skills[s[0]]).map(s => s[1]).join(', ') || 'noch nichts abgehakt')).join(' | ');
+  return `Hauptziel: ${p.ziel}. Langzeitziel: ${p.ziel2}. Körperziel: ${p.koerper}. Trainingstage/Woche: ${p.tage}. Dauer pro Training: ${p.dauer} min. Equipment: ${(p.equip || []).join(', ')}. Alter: ${p.alter || '?'}, Größe: ${p.groesse || '?'} cm, Gewicht: ${p.gewicht || '?'} kg. Testwerte: ${t}. Erreichte Stufen: ${done}. Hinweise/Verletzungen: ${p.notiz || 'keine'}.`;
+}
+function historyText() {
+  const s = S.sessions.slice(-8).map(x => `${x.date} ${x.name} (RPE ${x.rpe || '?'}): ` + x.ex.map(e => `${e.n} geplant ${e.plan}, ${e.sets} Sätze, Ergebnis "${e.res || '-'}"`).join('; ') + (x.note ? ` Notiz: ${x.note}` : '')).join('\n');
+  const a = S.analyses.slice(0, 3).map(x => `${x.date} ${x.uebung}: ` + (x.res.fehler || []).map(f => f.problem).join(', ')).join('\n');
+  return `Letzte Trainings:\n${s || 'noch keine'}\nLetzte Technik-Analysen:\n${a || 'keine'}`;
+}
+async function askJson(prompt, opts) {
+  let out;
+  if (typeof sample.json === 'function') { out = await sample.json(prompt, opts); }
+  else { const r = await sample(prompt, opts); out = r.text; }
+  if (typeof out === 'string') { const m = out.match(/\{[\s\S]*\}/); out = JSON.parse(m ? m[0] : out); }
+  return out;
+}
+const aiErr = e => e && e.code === 'rate_limited' ? 'Zu viele Anfragen – bitte in ein paar Minuten nochmal.' : e && e.code === 'not_granted' ? 'Die KI-Nutzung wurde nicht erlaubt.' : 'Das hat nicht geklappt. Bitte nochmal versuchen.';
+const TYPES = ['skill', 'push', 'pull', 'beine', 'core', 'mobi'];
+function cleanPlan(p) {
+  if (!p || !Array.isArray(p.tage) || !p.tage.length) throw new Error('leer');
+  return {
+    titel: String(p.titel || 'KI-Plan'), fokus: String(p.fokus || ''), quelle: 'KI-Coach', erstellt: today(),
+    tage: p.tage.slice(0, 7).map(d => ({ name: String(d.name || 'Tag'), fokus: String(d.fokus || ''),
+      uebungen: (Array.isArray(d.uebungen) ? d.uebungen : []).slice(0, 12).map(e => ({ n: String(e.n || e.name || 'Übung'), s: Math.max(1, Math.min(10, parseInt(e.s ?? e.saetze, 10) || 3)), r: String(e.r ?? e.wdh ?? ''), p: Math.max(0, Math.min(300, parseInt(e.p ?? e.pause, 10) || 0)), t: TYPES.includes(e.t) ? e.t : 'push', h: String(e.h || e.hinweis || '') })) })).filter(d => d.uebungen.length),
+    tipps: (Array.isArray(p.tipps) ? p.tipps : []).slice(0, 6).map(String),
+    korrektur: S.plan.korrektur || []
+  };
+}
+async function makePlan(adjust) {
+  const st = $('#planStatus'); st.className = 'status'; st.textContent = adjust ? 'Der Coach schaut sich deine letzten Trainings an …' : 'Der Coach baut deinen Plan …';
+  document.querySelectorAll('.aiBtn').forEach(b => b.disabled = true);
+  const prompt = `Du bist ein erfahrener Calisthenics-Coach. Erstelle einen Wochen-Trainingsplan auf Deutsch.
+Athlet: ${profileText()}
+${historyText()}
+${adjust ? 'Aktueller Plan (bitte gezielt anpassen und progressiv steigern, wo der Athlet es locker geschafft hat; zurücknehmen, wo RPE sehr hoch war oder Schmerzen notiert sind):\n' + JSON.stringify({ tage: S.plan.tage }) : ''}
+Regeln: Hauptziel freier Handstand Push-up (Progression: Pike Push-ups → erhöhte Pike → Wand-HSPU negativ → Wand-HSPU → freier Handstand → freier HSPU). Langzeitziel Planche (Leans → Tuck → Advanced Tuck → Straddle). Körper muskulös und definiert: genug Volumen 6–12 Wdh. für Push, Pull, Beine, Core, ausgewogen Push und Pull. Skill-Arbeit am Anfang jeder Einheit. Wähle Progressionen passend zu den Testwerten (nicht zu schwer). Nur vorhandenes Equipment. Genau ${S.profile.tage} Trainingstage, je ca. ${S.profile.dauer} Minuten. Handgelenk-Aufwärmen vor Handstand/Planche.
+Antworte NUR mit JSON in genau dieser Form:
+{"titel":"kurzer Titel","fokus":"1-2 Sätze warum dieser Plan","tage":[{"name":"Tag A · ...","fokus":"kurz","uebungen":[{"n":"Übungsname","s":4,"r":"6–8 oder 20 s","p":120,"t":"skill|push|pull|beine|core|mobi","h":"kurzer Technik-Hinweis"}]}],"tipps":["3-4 kurze Tipps zu Progression, Erholung und Ernährung für Muskelaufbau und Definition"]}
+s = Sätze (Zahl), p = Pause in Sekunden (Zahl).`;
+  try {
+    const p = cleanPlan(await askJson(prompt, { modelTier: 'complex' }));
+    S.plan = p; S.profile.nextDay = 0; await save('plan', S.plan); await save('profile', S.profile);
+    renderPlan(); $('#planStatus').textContent = 'Neuer Plan ist fertig ✓';
+  } catch (e) { st.className = 'status err'; st.textContent = aiErr(e); document.querySelectorAll('.aiBtn').forEach(b => b.disabled = false); }
+}
+
+/* ---------- Plan ---------- */
+function renderPlan() {
+  const p = S.plan, el = $('#v-plan'), ai = !!sample;
+  el.innerHTML = `
+  <div class="card"><div class="sub">${esc(p.quelle)}${p.erstellt ? ' · erstellt ' + esc(fmtDate(p.erstellt)) : ''}</div><h2 style="margin:4px 0 6px">${esc(p.titel)}</h2><p>${esc(p.fokus)}</p>
+    ${ai ? `<div class="col" style="margin-top:12px"><button class="pri full aiBtn" id="mk">Neuen Plan vom KI-Coach</button><button class="ghost full aiBtn" id="adj" ${S.sessions.length ? '' : 'disabled'}>Plan nach meinen Trainings anpassen</button></div><p class="status" id="planStatus" aria-live="polite"></p>` : `<p id="planStatus"></p>`}
+  </div>
+  ${ai ? `<details class="card"><summary><b>Mit der Handy-App abgleichen</b><span class="sub">öffnen</span></summary><div class="col" style="padding-top:8px">
+    <p class="sub">Du trainierst mit der App am Homebildschirm? Dort auf „Meine Daten kopieren“ tippen und hier einfügen, dann kennt der Coach deine Trainings.</p>
+    ${pasteBox('inApp', 'Code aus der Handy-App')}
+    <p class="sub" style="margin-top:6px">Nach einem neuen Plan: kopieren und in der Handy-App unter „Plan“ einfügen.</p>
+    <button class="pri full" id="cpPlan">Plan für die Handy-App kopieren</button></div></details>` : `<details class="card" ${p.quelle === 'Standard' ? 'open' : ''}><summary><b>Neuer Plan vom KI-Coach</b><span class="sub">öffnen</span></summary><div class="col" style="padding-top:8px">
+    <p class="sub">Den Plan baut der KI-Coach auf claude.ai für dich, gratis über dein Claude-Konto. So geht's:</p>
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="num" style="background:var(--acc)">1</span><span>Deine Daten kopieren</span></div>
+    <button class="full" id="cpData">Meine Daten kopieren</button>
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="num" style="background:var(--acc)">2</span><span>Coach öffnen → Plan → „Mit der Handy-App abgleichen“ → einfügen → „Neuen Plan vom KI-Coach“ → „Plan für die Handy-App kopieren“</span></div>
+    <a class="btn pri full" href="${COACH_URL}" target="_blank" rel="noopener">KI-Coach auf claude.ai öffnen</a>
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="num" style="background:var(--acc)">3</span><span>Zurück hier: Plan einfügen</span></div>
+    ${pasteBox('inPlan', 'Kopierter Plan vom Coach')}</div></details>`}
+  ${(p.korrektur || []).length ? `<div class="card"><div class="row between"><h3>Korrektur-Block</h3><button class="ghost" id="clrK">Entfernen</button></div><p class="sub">Aus deiner Technik-Analyse – kommt vor jedes Training.</p>${exList(p.korrektur.map(k => Object.assign({}, k, { t: 'korrektur' })))}</div>` : ''}
+  ${p.tage.map((d, i) => `<details class="card" ${i === dayIndex() ? 'open' : ''}><summary><span><b>${esc(d.name)}</b><br><span class="sub">${esc(d.fokus)}</span></span>${i === dayIndex() ? '<span class="tag t-skill">als Nächstes</span>' : ''}</summary><div style="margin-top:6px">${exList(d.uebungen)}</div></details>`).join('')}
+  ${(p.tipps || []).length ? `<div class="card"><h3>Tipps vom Coach</h3><ul style="margin:8px 0 0;padding-left:20px">${p.tipps.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+  ${ai ? `<div class="card col"><h3>Frag deinen Coach</h3><div class="col" id="chatLog">${S.chat.map(m => `<div class="bubble ${m.role === 'user' ? 'me' : ''}">${esc(m.content)}</div>`).join('')}</div>
+    <form id="chatForm" class="row" style="flex-wrap:nowrap"><label style="flex:1"><span class="hide">Frage</span><input id="chatIn" placeholder="z. B. Wie oft darf ich Handstand üben?" autocomplete="off"></label><button class="pri" aria-label="Senden">Senden</button></form></div>` : ''}
+  ${p.quelle !== 'Standard' ? '<button class="ghost full" id="reset">Zurück zum Grundplan</button>' : ''}`;
+  if (ai) { $('#mk').onclick = () => makePlan(false); $('#adj').onclick = () => makePlan(true); $('#chatForm').onsubmit = chat; $('#cpPlan').onclick = ev => copyText(exportData('plan'), ev.target); bindPaste('inApp', renderPlan); }
+  else { $('#cpData').onclick = ev => copyText(exportData('daten'), ev.target); bindPaste('inPlan', renderPlan); }
+  const r = $('#reset'); if (r) { let sure = false; r.onclick = () => { if (!sure) { sure = true; r.textContent = 'Sicher? Nochmal tippen'; return; } S.plan = Object.assign(clone(DEFAULT_PLAN), { korrektur: S.plan.korrektur || [] }); save('plan', S.plan); renderPlan(); }; }
+  const c = $('#clrK'); if (c) c.onclick = () => { S.plan.korrektur = []; save('plan', S.plan); renderPlan(); };
+}
+let chatBusy = false;
+async function chat(ev) {
+  ev.preventDefault(); const q = $('#chatIn').value.trim(); if (!q || chatBusy) return;
+  chatBusy = true; S.chat.push({ role: 'user', content: q }); $('#chatIn').value = '';
+  const log = $('#chatLog');
+  const me = document.createElement('div'); me.className = 'bubble me'; me.textContent = q; log.appendChild(me);
+  const out = document.createElement('div'); out.className = 'bubble'; out.textContent = 'Denkt nach …'; log.appendChild(out);
+  const msgs = S.chat.map((m, i) => i === 0 ? { role: 'user', content: `Du bist ein freundlicher, kompetenter Calisthenics-Coach. Antworte kurz (max. 120 Wörter), konkret und auf Deutsch, ohne Markdown-Überschriften.\nAthlet: ${profileText()}\nAktueller Plan: ${S.plan.tage.map(d => d.name + ': ' + d.uebungen.map(e => e.n + ' ' + e.s + '×' + e.r).join(', ')).join(' | ')}\n\nFrage: ${m.content}` } : m);
+  try {
+    const r = await sample(msgs, { cache: false, onText: ({ text }) => { out.textContent = text; } });
+    out.textContent = r.text; S.chat.push({ role: 'assistant', content: r.text });
+  } catch (e) { out.textContent = aiErr(e); out.classList.add('err'); S.chat.pop(); }
+  chatBusy = false;
+}
+
+/* ---------- Video-Analyse ---------- */
+const UEB = ['Handstand (frei)', 'Wand-Handstand', 'Handstand Push-up (Wand)', 'Handstand Push-up (frei)', 'Pike Push-up', 'Planche Lean', 'Tuck Planche', 'Advanced Tuck Planche', 'Pseudo-Planche Push-up', 'Andere Übung'];
+let frames = [], frameUrls = [], lastRes = null;
+function renderAnalyse() {
+  const el = $('#v-analyse');
+  if (!sample || !canImages) {
+    el.innerHTML = IN_CLAUDE ? `<div class="card"><h3>KI-Analyse lädt …</h3><p class="sub" style="margin-top:6px">${sample ? 'Bildanalyse ist in dieser Ansicht nicht freigeschaltet.' : 'Die Verbindung zum KI-Coach lädt noch oder wurde nicht erlaubt.'}</p></div>` + histHtml()
+    : `<div class="card col"><h3>Technik vom KI-Coach prüfen lassen</h3>
+    <p class="sub">Die Video-Analyse läuft auf claude.ai (gratis über dein Claude-Konto). Film dich von der Seite, ganzer Körper im Bild, 5–15 Sekunden.</p>
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="num" style="background:var(--acc)">1</span><span>Coach öffnen → Analyse → Video wählen → „Technik analysieren“</span></div>
+    <a class="btn pri full" href="${COACH_URL}#analyse" target="_blank" rel="noopener">Video-Analyse öffnen</a>
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="num" style="background:var(--acc)">2</span><span>Dort „Für die Handy-App kopieren“ tippen und hier einfügen – die Korrekturübungen kommen dann vor jedes Training.</span></div>
+    ${pasteBox('inK', 'Kopierte Analyse vom Coach')}</div>` + histHtml();
+    bindHist(); bindPaste('inK', renderAnalyse); return;
+  }
+  el.innerHTML = `
+  <div class="card col">
+    <p class="sub">Film dich von der <b>Seite</b>, ganzer Körper im Bild, 5–15 Sekunden. Die App nimmt 6 Standbilder daraus und der KI-Coach prüft deine Technik.</p>
+    <label>Welche Übung?<select id="ueb">${UEB.map(u => `<option>${esc(u)}</option>`).join('')}</select></label>
+    <label class="btn pri full" style="color:#0e0f12;font-size:16px;flex-direction:row">Video aufnehmen oder auswählen<input type="file" id="vid" accept="video/*,image/*" class="hide"></label>
+    <p class="status" id="aStatus" aria-live="polite"></p>
+    <div class="thumbs" id="thumbs">${frameUrls.map((u, i) => `<img src="${u}" alt="Standbild ${i + 1}">`).join('')}</div>
+    <button class="full" id="go" ${frames.length ? '' : 'disabled'}>Technik analysieren</button>
+  </div>
+  <div id="result">${lastRes ? resHtml(lastRes) : ''}</div>
+  ${histHtml()}`;
+  $('#vid').onchange = onVideo;
+  $('#go').onclick = analyse;
+  bindRes(); bindHist();
+}
+async function onVideo(ev) {
+  const f = ev.target.files && ev.target.files[0]; if (!f) return;
+  const st = $('#aStatus'); st.className = 'status'; st.textContent = 'Standbilder werden erstellt …';
+  frameUrls.forEach(u => URL.revokeObjectURL(u)); frames = []; frameUrls = []; $('#thumbs').innerHTML = ''; $('#go').disabled = true; lastRes = null; $('#result').innerHTML = '';
+  try {
+    frames = f.type.startsWith('image/') ? [await shrink(f)] : await grab(f, 6);
+    frameUrls = frames.map(b => URL.createObjectURL(b));
+    $('#thumbs').innerHTML = frameUrls.map((u, i) => `<img src="${u}" alt="Standbild ${i + 1}">`).join('');
+    st.textContent = frames.length + ' Bild' + (frames.length > 1 ? 'er' : '') + ' bereit.'; $('#go').disabled = false;
+  } catch (e) { st.className = 'status err'; st.textContent = 'Das Video konnte nicht gelesen werden. Versuch ein kürzeres Video (MP4/MOV).'; }
+}
+const once = (el, evn, ms) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('timeout')), ms); el.addEventListener(evn, () => { clearTimeout(t); res(); }, { once: true }); });
+function toBlob(src, w, h) {
+  const sc = Math.min(1, 720 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/jpeg', 0.82));
+}
+async function shrink(file) {
+  const u = URL.createObjectURL(file), img = new Image(); img.src = u; await img.decode();
+  const b = await toBlob(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(u); return b;
+}
+async function grab(file, n) {
+  const u = URL.createObjectURL(file), v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = u;
+  await once(v, 'loadedmetadata', 15000);
+  try { await v.play(); v.pause(); } catch (e) {}
+  const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 5, out = [];
+  for (let i = 0; i < n; i++) {
+    const t = Math.min(dur - 0.05, dur * (i + 0.5) / n);
+    const p = once(v, 'seeked', 8000); v.currentTime = t; await p;
+    out.push(await toBlob(v, v.videoWidth, v.videoHeight));
+    $('#aStatus').textContent = 'Standbilder werden erstellt … ' + (i + 1) + '/' + n;
+  }
+  URL.revokeObjectURL(u); return out;
+}
+async function analyse() {
+  const ueb = $('#ueb').value, st = $('#aStatus'), go = $('#go');
+  go.disabled = true; st.className = 'status'; st.textContent = 'Der KI-Coach schaut sich deine Technik an … (kann bis zu einer Minute dauern)';
+  const prompt = `Du bist ein erfahrener Calisthenics-Coach und Bewegungsanalyst. Du bekommst ${frames.length} Standbild(er) in zeitlicher Reihenfolge aus einem Video des Athleten. Übung laut Athlet: ${ueb}.
+Athlet: ${profileText()}
+Analysiere die Technik genau: Gelenkwinkel (Ellbogen gestreckt?, Schulterwinkel offen / Arme neben den Ohren?, Hüfte gestreckt oder im Hohlkreuz/„Banane“?, Knie, Fußspitzen), Körperlinie, Schulterposition (Elevation/Protraktion), Kopfhaltung, bei Planche: Schultern vor den Händen, Protraktion, Arme gestreckt. Wenn etwas auf den Bildern nicht erkennbar ist, sag das ehrlich statt zu raten.
+Antworte NUR mit JSON auf Deutsch, so:
+{"uebung_erkannt":"…","score":0-100,"zusammenfassung":"2 Sätze","gut":["was schon gut ist"],"fehler":[{"problem":"kurz, z. B. Ellbogen nicht ganz gestreckt","bild":"in welchen Bildern (z. B. 2–4)","warum":"warum das wichtig ist","korrektur":"konkreter Hinweis, wie man es richtig macht","uebungen":[{"n":"Korrekturübung","s":3,"r":"30 s","p":60,"h":"kurzer Hinweis"}]}],"sicherheit":"Hinweis falls Verletzungsrisiko, sonst leer"}
+Maximal 4 Fehler, wichtigster zuerst.`;
+  try {
+    const r = await askJson(prompt, { images: frames, modelTier: 'complex' });
+    const res = { uebung_erkannt: String(r.uebung_erkannt || ueb), score: Math.max(0, Math.min(100, parseInt(r.score, 10) || 0)), zusammenfassung: String(r.zusammenfassung || ''),
+      gut: (Array.isArray(r.gut) ? r.gut : []).map(String).slice(0, 5), sicherheit: String(r.sicherheit || ''),
+      fehler: (Array.isArray(r.fehler) ? r.fehler : []).slice(0, 4).map(f => ({ problem: String(f.problem || ''), bild: String(f.bild || ''), warum: String(f.warum || ''), korrektur: String(f.korrektur || ''),
+        uebungen: (Array.isArray(f.uebungen) ? f.uebungen : []).slice(0, 3).map(u => ({ n: String(u.n || u.name || ''), s: Math.max(1, Math.min(6, parseInt(u.s, 10) || 3)), r: String(u.r || ''), p: Math.max(0, Math.min(180, parseInt(u.p, 10) || 60)), h: String(u.h || '') })).filter(u => u.n) })) };
+    lastRes = res;
+    const a = { ts: Date.now(), date: today(), uebung: ueb, res }, id = uid('a');
+    S.analyses.unshift(Object.assign({ id }, a)); await save(id, a);
+    st.textContent = 'Fertig ✓'; $('#result').innerHTML = resHtml(res); bindRes();
+    const h = $('#hist'); if (h) h.outerHTML = histHtml(); bindHist();
+    $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) { st.className = 'status err'; st.textContent = aiErr(e); }
+  go.disabled = false;
+}
+function resHtml(r) {
+  return `<div class="card col" style="gap:10px">
+    <div class="row between" style="flex-wrap:nowrap"><div><div class="sub">Erkannt: ${esc(r.uebung_erkannt)}</div><h3>Das sagt dein Coach</h3></div><div style="text-align:right"><div class="big" style="color:var(--acc-ink)">${esc(r.score)}</div><div class="sub">Technik / 100</div></div></div>
+    <p>${esc(r.zusammenfassung)}</p>
+    ${r.gut.length ? `<div class="row" style="gap:6px">${r.gut.map(g => `<span class="chip">✓ ${esc(g)}</span>`).join('')}</div>` : ''}
+    ${r.fehler.map((f, i) => `<div class="fb"><div class="row" style="flex-wrap:nowrap"><span class="num">${i + 1}</span><b>${esc(f.problem)}</b></div>${f.bild ? `<span class="sub">Zu sehen in Bild ${esc(f.bild)}</span>` : ''}<p class="sub">${esc(f.warum)}</p><p><b>So geht's:</b> ${esc(f.korrektur)}</p>${f.uebungen.length ? `<div class="row" style="gap:6px">${f.uebungen.map(u => `<span class="chip">${esc(u.n)} · ${esc(u.s)}×${esc(u.r)}</span>`).join('')}</div>` : ''}</div>`).join('')}
+    ${r.sicherheit ? `<p class="err"><b>Achtung:</b> ${esc(r.sicherheit)}</p>` : ''}
+    ${r.fehler.some(f => f.uebungen.length) ? '<button class="pri full" id="takeK">Korrekturübungen in meinen Plan übernehmen</button><button class="ghost full" id="cpK">Für die Handy-App kopieren</button>' : ''}
+  </div>`;
+}
+function bindRes() {
+  const b = $('#takeK'); if (!b || !lastRes) return;
+  $('#cpK').onclick = ev => {
+    const ks = lastRes.fehler.flatMap(f => f.uebungen);
+    copyText(JSON.stringify({ calicoach: 1, typ: 'korrektur', korrektur: ks, analyse: S.analyses[0] || null }), ev.target);
+  };
+  b.onclick = () => {
+    const have = new Set((S.plan.korrektur || []).map(k => k.n.toLowerCase()));
+    const add = lastRes.fehler.flatMap(f => f.uebungen).filter(u => !have.has(u.n.toLowerCase()));
+    S.plan.korrektur = (S.plan.korrektur || []).concat(add).slice(-6);
+    save('plan', S.plan); b.textContent = 'Übernommen ✓ – kommt vor jedes Training'; b.disabled = true;
+  };
+}
+function histHtml() {
+  if (!S.analyses.length) return '<div id="hist"></div>';
+  return `<div id="hist" class="card"><h3>Frühere Analysen</h3>${S.analyses.slice(0, 15).map(a => `<details style="border-top:1px solid var(--line)"><summary><span>${esc(fmtDate(a.date))} · ${esc(a.uebung)}</span><b>${esc(a.res.score)}</b></summary><div class="col" style="padding-bottom:10px"><p class="sub">${esc(a.res.zusammenfassung)}</p>${(a.res.fehler || []).map((f, i) => `<p>${i + 1}. <b>${esc(f.problem)}</b> – ${esc(f.korrektur)}</p>`).join('')}<button class="ghost" data-del="${esc(a.id)}">Löschen</button></div></details>`).join('')}</div>`;
+}
+function bindHist() {
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const id = b.dataset.del; S.analyses = S.analyses.filter(a => a.id !== id); remove(id); const h = $('#hist'); h.outerHTML = histHtml(); bindHist(); });
+}
+
+/* ---------- Fortschritt ---------- */
+const METRICS = [['hs', 'Freier Handstand', 's'], ['wandhs', 'Wand-Handstand', 's'], ['pike', 'Pike Push-ups', 'Wdh.'], ['wandhspu', 'Wand-HSPU', 'Wdh.'], ['tuck', 'Tuck Planche', 's'], ['lean', 'Planche Lean', 's'], ['klimm', 'Klimmzüge', 'Wdh.'], ['dips', 'Dips', 'Wdh.']];
+let metric = 'hs';
+function renderFort() {
+  const el = $('#v-fortschritt');
+  const since = Date.now() - 7 * 864e5, vol = { push: 0, pull: 0, beine: 0, core: 0, skill: 0 };
+  S.sessions.filter(s => s.ts >= since).forEach(s => s.ex.forEach(e => { if (vol[e.t] !== undefined) vol[e.t] += e.sets || 0; }));
+  const mx = Math.max(10, ...Object.values(vol));
+  const VC = { skill: 'var(--acc)', push: 'var(--warn)', pull: 'var(--blue)', beine: '#b48cff', core: '#5fd3c0' };
+  const hint = vol.push > vol.pull * 1.5 && vol.push > 6 ? 'Mehr Pull-Sätze einplanen – sonst kippen die Schultern nach vorne und der Rücken bleibt zurück.' : 'Gute Balance – weiter so.';
+  const m = METRICS.find(x => x[0] === metric);
+  el.innerHTML = `
+  ${Object.entries(PATHS).map(([k, P]) => `<div class="card"><div class="row between"><h3>${esc(P.name)}</h3><span class="tag ${k === 'hspu' ? 't-skill' : 't-pull'}">${pathPct(k)}%</span></div><p class="sub" style="margin:2px 0 10px">Tippe auf eine Stufe, wenn du sie geschafft hast.</p><div class="path">${P.steps.map((s, i) => { const d = !!S.profile.skills[s[0]], now = !d && nextStep(k) === s; return `<button class="step${d ? ' done' : ''}${now ? ' now' : ''}" data-sk="${s[0]}" aria-pressed="${d}"><span class="dotc"><span class="dot">${d ? '✓' : i + 1}</span>${i < P.steps.length - 1 ? '<span class="ln"></span>' : ''}</span><span class="tx"><b>${esc(s[1])}</b><span class="sub">${now ? 'Aktuelles Ziel · ' : ''}${esc(s[2])}</span></span></button>`; }).join('')}</div></div>`).join('')}
+  <div class="card col"><h3>Bestwerte</h3>
+    <label>Übung<select id="met">${METRICS.map(x => `<option value="${x[0]}" ${x[0] === metric ? 'selected' : ''}>${esc(x[1])} (${esc(x[2])})</option>`).join('')}</select></label>
+    <svg class="chart" id="chart" role="img" aria-label="Verlauf ${esc(m[1])}"></svg>
+    <form id="bForm" class="row" style="flex-wrap:nowrap;align-items:flex-end"><label style="flex:1">Neuer Wert heute (${esc(m[2])})<input id="bVal" type="number" inputmode="decimal" min="0" step="any"></label><button class="pri">Eintragen</button></form>
+  </div>
+  <div class="card col"><h3>Muskel-Balance · letzte 7 Tage</h3><p class="sub">Erledigte Sätze pro Bereich</p>
+    ${Object.entries(vol).map(([k, v]) => `<div class="row" style="flex-wrap:nowrap;font-size:14px"><span style="width:52px">${esc({ skill: 'Skill', push: 'Push', pull: 'Pull', beine: 'Beine', core: 'Core' }[k])}</span><div class="bar"><i style="width:${v / mx * 100}%;background:${VC[k]}"></i></div><b style="width:28px;text-align:right">${v}</b></div>`).join('')}
+    <p class="sub">${esc(hint)}</p></div>
+  <div class="card"><h3>Letzte Trainings</h3>${S.sessions.length ? S.sessions.slice(-10).reverse().map(s => `<details style="border-top:1px solid var(--line)"><summary><span>${esc(fmtDate(s.date))} · ${esc(s.name)}</span><span class="sub">RPE ${esc(s.rpe || '–')}</span></summary><div style="padding-bottom:10px;font-size:14px">${s.ex.map(e => `<div class="row between" style="flex-wrap:nowrap"><span>${esc(e.n)}</span><span class="sub">${esc(e.sets)} Sätze${e.res ? ' · ' + esc(e.res) : ''}</span></div>`).join('')}${s.note ? `<p class="sub" style="margin-top:6px">${esc(s.note)}</p>` : ''}</div></details>`).join('') : '<p class="sub" style="margin-top:6px">Noch keine Trainings gespeichert.</p>'}</div>`;
+  el.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { const k = b.dataset.sk; if (S.profile.skills[k]) delete S.profile.skills[k]; else S.profile.skills[k] = today(); save('profile', S.profile); renderFort(); });
+  $('#met').onchange = ev => { metric = ev.target.value; renderFort(); };
+  $('#bForm').onsubmit = ev => { ev.preventDefault(); const v = parseFloat($('#bVal').value); if (!(v >= 0)) return; const b = { ts: Date.now(), date: today(), m: metric, v }, id = uid('b'); S.bests.push(Object.assign({ id }, b)); save(id, b); renderFort(); };
+  const svg = $('#chart'); if (chartRO) chartRO.disconnect(); chartRO = new ResizeObserver(drawChart); chartRO.observe(svg);
+}
+let chartRO = null;
+function drawChart() {
+  const svg = $('#chart'); if (!svg) return;
+  const W = svg.clientWidth || 300, H = 170, pts = S.bests.filter(b => b.m === metric);
+  if (!pts.length) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">Noch keine Werte – trag deinen ersten ein</text>`; return; }
+  const max = Math.max(...pts.map(p => p.v)) * 1.2 || 1, pl = 8, pr = 40, pt = 20, pb = 26;
+  const x = i => pts.length === 1 ? W / 2 : pl + i * (W - pl - pr) / (pts.length - 1), y = v => pt + (H - pt - pb) * (1 - v / max);
+  const line = pts.map((p, i) => `${x(i)},${y(p.v)}`).join(' '), last = pts[pts.length - 1];
+  svg.innerHTML = `<line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="currentColor" opacity=".2"/>
+    <polyline points="${line}" fill="none" stroke="var(--acc-ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="var(--acc-ink)"/>`).join('')}
+    <text x="${Math.min(x(pts.length - 1), W - 4)}" y="${y(last.v) - 10}" text-anchor="end" fill="currentColor" font-weight="700" font-size="13">${esc(last.v)}</text>
+    <text x="${pl}" y="${H - 6}" fill="currentColor" opacity=".6" font-size="12">${esc(fmtDate(pts[0].date))}</text>
+    ${pts.length > 1 ? `<text x="${W - 4}" y="${H - 6}" text-anchor="end" fill="currentColor" opacity=".6" font-size="12">${esc(fmtDate(last.date))}</text>` : ''}`;
+}
+
+/* ---------- Profil ---------- */
+function renderProfil() {
+  const p = S.profile, el = $('#v-profil');
+  el.innerHTML = `<form id="pForm">
+  <div class="card col"><h3>Ziele</h3>
+    <label>Hauptziel<input name="ziel" value="${esc(p.ziel)}"></label>
+    <label>Langzeit-Ziel<input name="ziel2" value="${esc(p.ziel2)}"></label>
+    <label>Körperziel<input name="koerper" value="${esc(p.koerper)}"></label></div>
+  <div class="card col"><h3>Training</h3>
+    <div class="grid2"><label>Tage pro Woche<select name="tage">${[2,3,4,5,6].map(n => `<option ${+p.tage === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label>Minuten pro Training<select name="dauer">${[30,45,60,75,90].map(n => `<option ${+p.dauer === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    <fieldset style="border:0;padding:0;margin:0"><legend class="sub" style="margin-bottom:6px">Equipment</legend><div class="row" style="gap:8px">${EQUIP.map(e => `<label class="chip" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);min-height:44px;padding:0 12px"><input type="checkbox" name="equip" value="${esc(e)}" ${p.equip.includes(e) ? 'checked' : ''} style="width:20px;min-height:20px">${esc(e)}</label>`).join('')}</div></fieldset></div>
+  <div class="card col"><h3>Level-Test</h3><p class="sub">Trag ein, was du gerade schaffst – leer lassen, wenn du es nicht weißt.</p>
+    <div class="grid2">${TESTS.map(([k, l]) => `<label>${esc(l)}<input name="t_${k}" type="number" inputmode="numeric" min="0" value="${esc(p.test[k])}"></label>`).join('')}</div></div>
+  <div class="card col"><h3>Über dich</h3>
+    <div class="grid2"><label>Alter<input name="alter" type="number" inputmode="numeric" value="${esc(p.alter)}"></label><label>Größe (cm)<input name="groesse" type="number" inputmode="numeric" value="${esc(p.groesse)}"></label><label>Gewicht (kg)<input name="gewicht" type="number" inputmode="decimal" step="any" value="${esc(p.gewicht)}"></label></div>
+    <label>Verletzungen / Hinweise für den Coach<textarea name="notiz">${esc(p.notiz)}</textarea></label></div>
+  <button class="pri full">Speichern</button><p class="status" id="pStatus" aria-live="polite"></p></form>
+  <details class="card" style="margin-top:12px"><summary><b>Daten sichern &amp; übertragen</b><span class="sub">öffnen</span></summary><div class="col" style="padding-top:8px">
+    <p class="sub">Kopiere alle Daten als Code, z. B. als Sicherung in einer Notiz, oder um sie auf ein neues Handy zu bringen.</p>
+    <button class="full" id="cpAll">Alle Daten kopieren</button>
+    ${pasteBox('inAll', 'Gesicherten Code einfügen')}</div></details>`;
+  $('#cpAll').onclick = ev => copyText(exportData('daten'), ev.target);
+  bindPaste('inAll', renderProfil);
+  $('#pForm').onsubmit = ev => {
+    ev.preventDefault(); const f = new FormData(ev.target);
+    ['ziel', 'ziel2', 'koerper', 'alter', 'groesse', 'gewicht', 'notiz'].forEach(k => p[k] = String(f.get(k) || ''));
+    p.tage = +f.get('tage'); p.dauer = +f.get('dauer'); p.equip = f.getAll('equip').map(String);
+    TESTS.forEach(([k]) => p.test[k] = String(f.get('t_' + k) || ''));
+    save('profile', p); $('#pStatus').textContent = 'Gespeichert ✓ – unter „Plan“ kann dir der Coach jetzt einen passenden Plan bauen.';
+  };
+}
+
+/* ---------- Start ---------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+$('#profBtn').onclick = () => show('profil');
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== S.view) show(h); });
+$('#today').textContent = new Date().toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' });
+show(location.hash.slice(1) || 'heute');
+if (!IN_CLAUDE && 'serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+connect();
+}
+</script>
+</body>
+</html>
